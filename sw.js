@@ -1,5 +1,5 @@
 /* Offline support: keeps the app on the phone after the first visit, so it opens with no internet. */
-const VERSION = "ssa-cloud-80804b1c31";
+const VERSION = "ssa-cloud-7a42f675f9";
 const CORE = [
   "./",
   "./index.html",
