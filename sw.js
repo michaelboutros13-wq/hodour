@@ -1,5 +1,5 @@
 /* Offline support: keeps the app on the phone after the first visit, so it opens with no internet. */
-const VERSION = "ssa-cloud-7a42f675f9";
+const VERSION = "ssa-cloud-c9ff720857";
 const CORE = [
   "./",
   "./index.html",
@@ -154,13 +154,17 @@ self.addEventListener("push", (event) => {
       dir: "rtl",
       lang: "ar",
       data: { url: data.url || "./" },
+      // a follow-up: «فكّرني بعد ساعة» right from the notification
+      actions: /[?&]open=/.test(data.url || "") ? [{ action: "snooze", title: "فكّرني بعد ساعة" }, { action: "open", title: "افتح" }] : [],
     }),
   );
 });
 
 self.addEventListener("notificationclick", (event) => {
   event.notification.close();
-  const target = new URL((event.notification.data && event.notification.data.url) || "./", self.registration.scope).href;
+  let url = (event.notification.data && event.notification.data.url) || "./";
+  if (event.action === "snooze") url = url.replace("open=", "snooze=");
+  const target = new URL(url, self.registration.scope).href;
   event.waitUntil(
     self.clients.matchAll({ type: "window", includeUncontrolled: true }).then((list) => {
       for (const c of list) {
